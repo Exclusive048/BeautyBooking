@@ -316,7 +316,7 @@ export function BookingCardActionsMenu({
 
   return (
     <>
-      <div className="absolute right-1 top-1">
+      <div className="absolute inset-y-0 right-1 flex max-h-8 items-center">
         <Button variant="wrapper"
           ref={triggerRef}
           aria-label={T.actionsAria}
@@ -328,7 +328,7 @@ export function BookingCardActionsMenu({
           // всегда; «появляется при наведении» — только с `md` и только там,
           // где наведение есть (`hover: hover`), иначе на планшете меню
           // открывалось лишь со второго касания.
-          className="grid h-6 w-6 place-items-center rounded-md bg-black/10 text-current opacity-100 transition-opacity hover:bg-black/20 focus-visible:opacity-100 md:[@media(hover:hover)]:opacity-0 md:group-hover:opacity-100 [&[aria-expanded=true]]:opacity-100"
+          className="grid h-full max-h-6 w-6 place-items-center rounded-md bg-black/10 text-current opacity-100 transition-opacity hover:bg-black/20 focus-visible:opacity-100 md:[@media(hover:hover)]:opacity-0 md:group-hover:opacity-100 [&[aria-expanded=true]]:opacity-100"
           aria-expanded={open}
         >
           <MoreVertical className="h-3.5 w-3.5" aria-hidden />
