@@ -225,8 +225,18 @@ export function DayGrid({
                       const start = new Date(booking.startAtUtc);
                       const end = new Date(booking.endAtUtc);
                       const { left, width } = laneStyle(columnLanes.get(booking.id));
-                      const pendingReschedule =
-                        isPendingClientReschedule(booking);
+                      const height = durationPx(start, end);
+                      const style = {
+                        top: offsetPxFromMinute(salonMinuteOfDay(start, timezone), gridWindow),
+                        height,
+                        left,
+                        width,
+                      };
+                      // 2px of border + 8px of padding + 14px per complete row.
+                      const twoRows = height >= 38;
+                      const threeRows = height >= 52;
+                      const timeRange = `${formatLocalHm(start, timezone)} — ${formatLocalHm(end, timezone)}`;
+                      const headerClass = twoRows ? "flex flex-col" : "flex items-center gap-1.5";
                       if (booking.isPersonal) {
                         // STUDIO-MASTER-OWN-BOOKINGS-01: только занятость — ни
                         // данных клиента, ни меню действий (сервер их отклонил бы).
@@ -234,63 +244,54 @@ export function DayGrid({
                           <div
                             key={booking.id}
                             title={T.cell.personalBookingHint}
-                            className="absolute z-10 overflow-hidden rounded-lg border border-dashed border-border-subtle bg-bg-input p-1.5 text-left text-2xs leading-tight text-text-sec"
-                            style={{
-                              top: offsetPxFromMinute(salonMinuteOfDay(start, timezone), gridWindow),
-                              height: durationPx(start, end),
-                              left,
-                              width,
-                            }}
+                            className={cn(
+                              "absolute z-10 overflow-hidden rounded-lg border border-dashed border-border-subtle bg-bg-input px-1.5 py-1 text-left text-2xs leading-[14px] text-text-sec",
+                              headerClass,
+                            )}
+                            style={style}
                           >
-                            <div className="font-mono text-3xs">
-                              {formatLocalHm(start, timezone)} —{" "}
-                              {formatLocalHm(end, timezone)}
-                            </div>
+                            <div className="max-w-full shrink-0 truncate font-mono">{timeRange}</div>
                             <div className="truncate">{T.cell.personalBooking}</div>
                           </div>
                         );
                       }
+                      const price = booking.priceKopeks > 0 ? UI_FMT.priceLabel(booking.priceKopeks) : null;
+                      const pendingReschedule = isPendingClientReschedule(booking);
+                      const label = [
+                        timeRange, booking.clientName, booking.serviceTitle, price,
+                        pendingReschedule && T.cell.rescheduleBadge,
+                      ].filter(Boolean).join(", ");
                       return (
                         <Button variant="wrapper"
                           key={booking.id}
                           data-focus-id={booking.id}
                           onClick={() => setActiveBooking(booking)}
+                          title={label}
+                          aria-label={label}
                           className={cn(
                             // flex-col + justify-start: нативная <button> центрирует
                             // содержимое по вертикали, и у записи на три часа время
                             // стояло посередине карточки, а не у её начала.
-                            "absolute z-10 flex flex-col justify-start overflow-hidden rounded-lg p-1.5 text-left text-2xs leading-tight transition-shadow hover:shadow-sm",
+                            "absolute z-10 flex flex-col justify-start overflow-hidden rounded-lg px-1.5 py-1 text-left text-2xs leading-[14px] transition-shadow hover:shadow-sm",
                             BOOKING_CELL_CLASS[booking.tone],
                           )}
-                          style={{
-                            top: offsetPxFromMinute(salonMinuteOfDay(start, timezone), gridWindow),
-                            height: durationPx(start, end),
-                            left,
-                            width,
-                          }}
+                          style={style}
                         >
-                          {pendingReschedule ? (
-                            <span
-                              title={T.cell.rescheduleBadge}
-                              className="absolute right-1 top-1 z-10 text-warning-text"
-                            >
-                              <RefreshCw className="h-3 w-3" aria-hidden />
+                          <span className={cn("shrink-0", headerClass)}>
+                            <span className="flex max-w-full shrink-0 items-center gap-1">
+                              <span className="truncate font-mono">{timeRange}</span>
+                              {pendingReschedule ? <RefreshCw className="h-3 w-3 shrink-0 text-warning-text" aria-hidden /> : null}
                             </span>
-                          ) : null}
-                          <div className="font-mono text-3xs">
-                            {formatLocalHm(start, timezone)} —{" "}
-                            {formatLocalHm(end, timezone)}
-                          </div>
-                          <div className="truncate font-semibold">
-                            {booking.clientName || "—"}
-                          </div>
-                          <div className="truncate opacity-80">
-                            {booking.serviceTitle}
-                          </div>
-                          {booking.priceKopeks > 0 ? (
-                            <div className="mt-0.5 font-mono text-3xs opacity-70">
-                              {UI_FMT.priceLabel(booking.priceKopeks)}
-                            </div>
+                            <span className="truncate font-semibold">{booking.clientName || "—"}</span>
+                          </span>
+                          {threeRows ? (
+                            <span className={cn(
+                              "flex shrink-0",
+                              height >= 66 ? "flex-col" : "items-center justify-between gap-1",
+                            )}>
+                              <span className="truncate opacity-80">{booking.serviceTitle}</span>
+                              {price ? <span className="shrink-0 whitespace-nowrap font-mono">{price}</span> : null}
+                            </span>
                           ) : null}
                         </Button>
                       );

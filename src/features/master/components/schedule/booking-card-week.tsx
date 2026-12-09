@@ -71,6 +71,8 @@ export function BookingCardWeek({
   // + name 17 + merged 17 — thresholds keep a few px of slack per tier.
   const showName = heightPx >= 44;
   const showDetails = heightPx >= 68;
+  // The 15- and 20-minute slots need their full height for the time and action icon.
+  const compact = heightPx < 24;
 
   const variant: "confirmed" | "pending" | "new" = isPending
     ? "pending"
@@ -87,15 +89,15 @@ export function BookingCardWeek({
 
   return (
     <article
-      className={`group absolute overflow-hidden rounded-lg px-2.5 py-1 ${cardClass}`}
+      className={`group absolute overflow-hidden rounded-lg px-2.5 ${compact ? "py-0" : "py-1"} ${cardClass}`}
       style={{
         top: topPx,
         left,
         width,
-        height: heightPx - 4,
+        height: compact ? heightPx : heightPx - 4,
       }}
     >
-      <div className="flex items-center justify-between gap-2 font-mono text-3xs leading-none tabular-nums opacity-90">
+      <div className="flex items-center justify-between gap-2 pr-5 font-mono text-3xs leading-[12px] tabular-nums opacity-90">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate">
             {formatLocalHm(booking.startAtUtc, timezone)}–{formatLocalHm(booking.endAtUtc, timezone)}
@@ -118,7 +120,7 @@ export function BookingCardWeek({
       </div>
 
       {showName ? (
-        <p className="mt-0.5 truncate text-xs font-semibold leading-tight">
+        <p className="mt-0.5 truncate pr-5 text-xs font-semibold leading-tight">
           {booking.clientName}
         </p>
       ) : null}
