@@ -51,15 +51,8 @@ next-env.d.ts
 
 /src/generated/prisma
 _tmp_api_routes.txt
-# CONTEXT-REFRESH-V4 (2026-08-07): `.claude` целиком → `.claude/*` (тот же приём,
-# что docs/* ниже: содержимое игнорируется, каталог — нет, что делает re-include
-# возможным). Re-include `.claude/skills/` — SKILL.md-контракты (таблица компонентов
-# ui-ux-pro-max §6 и др.) правятся коммитами (UI-24), и вне git следующая машина
-# получает устаревший контракт. references/ (тяжёлые PNG), settings*, hooks —
-# остаются вне git осознанно.
+# Local Claude Code artifacts and design references. Shared skills live in .agents/skills.
 .claude/*
-!.claude/skills/
-!.claude/skills/**
 prisma/seed-test.sql
 prisma/seed.sql
 prisma/seed.sh
@@ -87,7 +80,7 @@ docs/runbooks/
 
 # Graphify knowledge graph output (regeneratable via `graphify update .`)
 # Excludes graph.json (large, derived) + GRAPH_REPORT.md (large, derived) + cache.
-# Skill manifest + CLAUDE.md + .claude/settings.json hook are version-controlled separately.
+# Project instructions and skill definitions are tracked separately.
 graphify-out/
 
 # QA harness (QA-01): live session storage-state + screenshots are never committed.

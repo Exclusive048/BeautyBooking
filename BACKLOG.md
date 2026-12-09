@@ -13,7 +13,7 @@
 > ## Ведение
 >
 > Завершил пункт → удали строку отсюда + допиши **одну** строку в `BACKLOG-DONE.md`. «Выполнено» здесь не держим.
-> **Deploy/ops-пункты сюда не попадают** — они идут в `DEPLOY-BACKLOG.md` (CLAUDE.md rule 15).
+> **Deploy/ops-пункты сюда не попадают** — они идут в `DEPLOY-BACKLOG.md` (AGENTS.md, правило 15).
 > Раз в ~4–6 коммитов / 2 недели — sync с кодом + CONTEXT-REFRESH.
 >
 > **История ревизий:** DOCS-CLEANUP (23.06) · DOCS-LEDGER-01…04 (06–13.07) · CONTEXT-REFRESH-V3 (03.08) · **BACKLOG-TRIAGE-01 (03.08 — двухстадийная модель, выделен `DEPLOY-BACKLOG.md`, 12 ✅ в ledger)**.

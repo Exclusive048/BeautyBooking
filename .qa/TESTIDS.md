@@ -3,7 +3,7 @@
 > Seeded by **QA-PREP-01** (2026-07-09) ahead of the end-to-end Playwright pass.
 > Before this, `src/` had **zero** `data-testid` — the documented root cause of
 > «empty selector» / dual-`<main>` strict-mode failures in prior live-QA runs
-> (see `.claude/skills/playwright-qa` §2 & §4).
+> (see `.agents/skills/playwright-qa/SKILL.md` §2 & §4).
 >
 > This is **not** "testids everywhere". It seeds a convention + the highest-value
 > pain points (the two structural blockers + the list surfaces the pass asserts

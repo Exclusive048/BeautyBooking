@@ -78,9 +78,8 @@
 - [ ] Нет `any` без обоснования
 
 ### UTF-8 + Windows PowerShell editing
-- [ ] При редактировании UTF-8 файлов на Windows PowerShell использовать `[System.IO.File]::ReadAllText` / `WriteAllText` с `UTF8Encoding($false)` (без BOM)
-- [ ] **НЕ использовать** `Get-Content` / `Set-Content` cmdlets — они либо ломают русский текст через codepage conversion, либо записывают BOM, что вызывает mojibake и ломает `npm run check:encoding` / `check:mojibake`
-- [ ] Если используешь `Out-File` — обязательно `-Encoding utf8 -NoNewline` (а лучше `[IO.File]::WriteAllText`)
+- [ ] Для правок в Codex использовать `apply_patch`. При работе с UTF-8 файлами через Windows PowerShell использовать `[System.IO.File]::ReadAllText` / `WriteAllText` с `UTF8Encoding($false)` (без BOM)
+- [ ] Для записи исходников в Windows PowerShell 5.1 использовать `WriteAllText` с UTF-8 без BOM. `Set-Content` и `Out-File` на этих файлах запрещены. Для чтения допустим `Get-Content -Encoding UTF8`.
 - [ ] Все новые файлы с русскими строками (особенно `UI_TEXT`) — открыть в hex-viewer или `file -i` после правки, убедиться что нет `EF BB BF` префикса
 
 ### Server/Client import boundary
@@ -96,7 +95,7 @@
 - [ ] Через границу проходят только сериализуемые данные: plain objects, arrays, primitives, Date, null. Нельзя: Map, Set, Symbol, classes, функции, JSX
 
 ### Reference comparison (для редизайн-коммитов)
-- [ ] Если есть `.claude/references/{page}.png` или `.claude/references/{page}.js` — прочитать **до** начала работы
+- [ ] Если есть локальные референсы страницы в `.claude/references/`, открыть изображение и прочитать связанный код **до** начала работы. Для свежей рабочей копии базовый контракт находится в `.agents/skills/ui-ux-pro-max/SKILL.md` и `src/components/ui/`.
 - [ ] Audit-фаза должна включать: (1) какие фичи в reference уже реализованы, (2) что отсутствует, (3) сложность каждой (simple/medium/complex), (4) scope decision — что в текущий commit, что defer на следующий
 - [ ] Не начинать имплементацию пока gap analysis + scope не записаны в плане
 - [ ] Если reference противоречит существующим инвариантам или backend-возможностям — флагать и спрашивать решения, не «угадывать»
@@ -243,7 +242,7 @@ npm run check:migration-drops                       # обязательно: н
 
 > 🚨 **`prisma db push` ЗАПРЕЩЁН** — обходит migration history и вызывает silent schema drift.
 > Проект попал на 24-операционный drift в мае 2026 (см. MIGRATION-RECONCILIATION-BATCH).
-> Полное правило — `CLAUDE.md` § ВАЖНЫЕ ПРАВИЛА #16.
+> Полное правило — `AGENTS.md` § ВАЖНЫЕ ПРАВИЛА #16.
 
 ### check:schema-drift (MIGRATION-RECONCILIATION-BATCH 2026-05-30)
 
@@ -293,11 +292,11 @@ npm run check:migration-drops                       # обязательно: н
 
 **Механизм:** сканирует `src/` и проверяет **оба** канала: прямой литерал в вызове и объект-результат `{ ok: false, message }` — второй канал нашли при постройке гейта, им уезжало ~90 английских строк. Законные не-русские строки перечисляются **точным текстом** в `scripts/error-message-allowlist.txt`, каждая с причиной. **Комментарии вырезаются до разбора** общим сканером `scripts/lib/strip-comments.mjs` (тот же, что у сторожей через `src/lib/testing/source-scan.ts`; GATE-COMMENT-BLINDNESS 2026-10-10): вызов, упомянутый в прозе JSDoc, — не вызов, а хвостовой комментарий не прячет код на своей строке. Поведение гейта пиннит `scripts/check-error-message-lang.test.ts` — он гоняет гейт процессом на фикстуре. Остальные гейты, читающие исходники, комментарии уже обрабатывают сами: `check:ui-text` гасит их своим сканером, `check:env-discipline` пропускает строки-комментарии по префиксу (ошибается только в сторону ложного красного), `check:tz` на них опирается — там живут маркеры opt-out.
 
-**Failure recovery:** перевести строку (канон хвоста — «Не удалось {действие}. Попробуйте ещё раз.», см. CLAUDE.md § Стиль кода); если строка законно не-русская — добавить её точным текстом в allowlist с обоснованием. Расширение allowlist ради «зелёного гейта» без причины — то самое ослабление гейта, которое запрещено.
+**Failure recovery:** перевести строку (канон хвоста — «Не удалось {действие}. Попробуйте ещё раз.», см. AGENTS.md § Стиль кода); если строка законно не-русская — добавить её точным текстом в allowlist с обоснованием. Расширение allowlist ради «зелёного гейта» без причины — то самое ослабление гейта, которое запрещено.
 
 ### check:env-discipline (SEC-14 2026-08-05, инвариант #39)
 
-**Назначение:** правило 11 CLAUDE.md (каждая переменная окружения читается только через `src/lib/env.ts`) раньше держалось на дисциплине ревьюера, а **скобочная нотация `process.env[VAR]` невидима для грепа** `process\.env\.` — так четыре нарушения прожили в `telegram/config.ts`. Цена конкретна: опечатка в имени переменной даёт `null`, а вебхук трактовал `null` как «секрет не настроен» и пропускал весь блок проверки подлинности.
+**Назначение:** правило 11 AGENTS.md (каждая переменная окружения читается только через `src/lib/env.ts`) раньше держалось на дисциплине ревьюера, а **скобочная нотация `process.env[VAR]` невидима для грепа** `process\.env\.` — так четыре нарушения прожили в `telegram/config.ts`. Цена конкретна: опечатка в имени переменной даёт `null`, а вебхук трактовал `null` как «секрет не настроен» и пропускал весь блок проверки подлинности.
 
 **Механизм:** ловит **обе** нотации — `process.env.NAME` и `process.env[VAR]` — во всём `src/` вне точного списка исключений. Список исключений в `scripts/check-env-discipline.mjs` обязан **дословно** совпадать с rule 11 (`env.ts`, Prisma-файлы, `*.test.ts`, `startup.ts`, `proxy.ts`, `instrumentation.ts` — только `NEXT_RUNTIME`).
 
@@ -310,7 +309,7 @@ npm run check:migration-drops                       # обязательно: н
 
 ---
 
-## 📚 Обновление контекста (правило 15 из CLAUDE.md)
+## 📚 Обновление контекста (правило 15 из AGENTS.md)
 
 Snapshot `MASTERRYADOM_AI_CONTEXT.md` живёт рядом с кодом и должен отражать реальное состояние. Прошлый раз он ушёл в drift на 2 месяца (`CONTEXT-REFRESH-V2` 2026-05-13 это исправил) — повторять не хочется.
 
@@ -351,7 +350,7 @@ Snapshot `MASTERRYADOM_AI_CONTEXT.md` живёт рядом с кодом и д�
   - Раздел Y — добавлено/изменено: ...
   - (или: «не затронуто, изменения не требуют обновления»)
 - BACKLOG.md:
-  - (deploy/ops-строки — НЕ сюда, а в `DEPLOY-BACKLOG.md`; см. CLAUDE.md rule 15)
+  - (deploy/ops-строки — НЕ сюда, а в `DEPLOY-BACKLOG.md`; см. AGENTS.md rule 15)
   - Добавлено в категорию X: ...
   - Завершено → удалено из BACKLOG.md, строка дописана в BACKLOG-DONE.md: ...
   - (или: «не затронуто»)

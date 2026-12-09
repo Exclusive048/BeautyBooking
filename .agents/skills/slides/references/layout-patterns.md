@@ -108,30 +108,3 @@
 | `bg-overlay` | Background images |
 | `contrast-pair` | Before/after |
 | `logo-grayscale` | Client logos |
-
-## Search Commands
-
-```bash
-# Find layout for specific use
-python .claude/skills/design-system/scripts/search-slides.py "metrics dashboard" -d layout
-
-# Contextual recommendation
-python .claude/skills/design-system/scripts/search-slides.py "traction slide" \
-  --context --position 4 --total 10
-```
-
-## Layout Decision Flow
-
-```
-1. What's the slide goal?
-   └─> Search layout-logic.csv
-
-2. What emotion should it trigger?
-   └─> Search color-logic.csv
-
-3. What's the content type?
-   └─> Search typography.csv
-
-4. Should it break pattern?
-   └─> Check position (1/3, 2/3) → Use full-bleed
-```
