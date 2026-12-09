@@ -15,6 +15,7 @@ Clients discover specialists by category, location, and price, and book in a cou
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
+- [Working with Codex](#working-with-codex)
 - [Data Model Highlights](#data-model-highlights)
 - [Subscription Tiers](#subscription-tiers)
 - [Notifications](#notifications)
@@ -164,6 +165,12 @@ src/
 ```
 
 ---
+
+## Working with Codex
+
+Open the repository root in the ChatGPT desktop app, Codex IDE extension, or Codex CLI. Start a new session after changing [AGENTS.md](AGENTS.md). Codex discovers shared project rules there and repository skills under [.agents/skills](.agents/skills). For a task that spans multiple domains, use the relevant sections of the [project context](MASTERRYADOM_AI_CONTEXT.md) and the [quality checklist](docs/QUALITY-GATES.md).
+
+The repository provides encoding hooks for local Codex sessions. Review them in a trusted project before enabling them. In Codex CLI, `/hooks` shows the registered hooks and their review status. Browser QA can use the repository’s Playwright harness. Local design references are optional and can be read from `.claude/references/` when available.
 
 ## Data Model Highlights
 

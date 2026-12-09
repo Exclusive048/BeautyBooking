@@ -176,7 +176,7 @@ try {
     );
     console.error("");
     console.error(
-      "Rule: `prisma db push` is FORBIDDEN in this repo. See CLAUDE.md § ВАЖНЫЕ ПРАВИЛА #16."
+      "Rule: `prisma db push` is FORBIDDEN in this repo. See AGENTS.md § ВАЖНЫЕ ПРАВИЛА #16."
     );
     if (stdout) {
       console.error("");

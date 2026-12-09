@@ -4,8 +4,8 @@
  * The strongest recurring bug class on this project (H2) is appointment times
  * rendered in the viewer's browser tz (or raw UTC) instead of the salon's tz —
  * a cross-tz client then books/reads the wrong hour. Storage is always UTC
- * (`startAtUtc`/`endAtUtc`, CLAUDE.md rule 8); DISPLAY tz is a conscious per-surface
- * choice (see `.claude/skills/timezone-correctness/SKILL.md`).
+ * (`startAtUtc`/`endAtUtc`, AGENTS.md rule 8); DISPLAY tz is a conscious per-surface
+ * choice (see `.agents/skills/timezone-correctness/SKILL.md`).
  *
  * This heuristic greps src/features + src/app for raw time-rendering calls that
  * have NO explicit `timeZone` — candidates that need a tz-source decision. It is
@@ -94,7 +94,7 @@ console.log(
   "Candidates below render time/date via a raw toLocale*/Intl/getHours call with NO explicit `timeZone`.",
 );
 console.log(
-  "Classify each against .claude/skills/timezone-correctness/SKILL.md: appointment/schedule time → MUST be",
+  "Classify each against .agents/skills/timezone-correctness/SKILL.md: appointment/schedule time → MUST be",
 );
 console.log(
   "salon-tz (formatLocalHm / UI_FMT.*({timeZone}) + label). Deliberate viewer-tz (relative/chat) → add `// tz-ok: viewer`.",

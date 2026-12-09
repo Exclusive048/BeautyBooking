@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
  * Shared empty-state primitive — consolidates ~10-15 cabinet empty-state
  * implementations into a single component with consistent visual treatment.
  *
- * Per `.claude/skills/ui-ux-pro-max/SKILL.md` section 16 «Empty states»:
+ * Per `.agents/skills/ui-ux-pro-max/SKILL.md` section 16 «Empty states»:
  * centered icon + title + description + optional secondary CTA. Two visual
  * variants observed across the codebase:
  *

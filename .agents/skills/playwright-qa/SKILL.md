@@ -1,19 +1,15 @@
 ---
 name: playwright-qa
-description: Авторитет по live-QA через Playwright (MCP-браузер + committed .qa/ harness) в МастерРядом. Используй ВСЕГДА при прогоне визуальной проверки, скриншотов, логина под ролью, поиске локаторов, отладке «страница не открывается» / «локатор нашёл два элемента» / «скриншот не сохранился». Триггеры — Playwright, e2e, скриншот, screenshot, ENOENT, локатор, selector, strict mode, два main, dual main, тест, QA, визуальная проверка, вход, войти, OTP, логин, login, автотест, browser, браузер, страница не открывается, snapshot, showcase, seed, dev-сервер, networkidle, таймаут, timeout.
+description: "Браузерная проверка МастерРядом через Playwright и .qa: E2E, скриншоты, логин под тестовой ролью, стабильные локаторы и диагностика таймаутов."
 ---
 
-# Playwright-QA — единственный источник правды по live-QA
+# Playwright QA
 
-> Второй по величине кластер трения из session-audit: **80 ошибок за 16 сессий**. Повторяющиеся формы:
-> **screenshot-ENOENT ×18** (каталог для скриншота не существует), **dual-`<main>` strict-mode** (локатор
-> ловит два `<main>`), **OTP-login таймауты**, **пустые селекторы** (нет стабильных test-hook'ов),
-> **SSE-таймауты** (`networkidle` висит вечно). Каждая QA-сессия переоткрывает эти грабли заново.
-> Этот скилл кодирует фиксы, привязанные к **реальному** коду ветки `predeploy`.
->
-> Авторитет: при конфликте с устаревшими доками (в `MASTERRYADOM_AI_CONTEXT.md` §9 всё ещё есть строки
-> «E2E framework absent» — они **устарели**, harness на диске) побеждает код. Дополняет `docs/QUALITY-GATES.md`
-> и `.claude/skills/timezone-correctness` (для time-поверхностей).
+Используй существующий Playwright harness из `.qa/` и `playwright.config.ts`. Для одноразового осмотра можно использовать доступный в клиенте браузерный инструмент. Для воспроизводимой проверки запускай конкретный сценарий через `npx playwright test .qa/<сценарий>.spec.ts`.
+
+Работай с локальным или явно выбранным тестовым стендом. Процедуры подготовки сидов, сброса лимитов и восстановления OTP рассчитаны на dev-окружение.
+
+Сверяйся с `docs/QUALITY-GATES.md` и навыком `timezone-correctness` при проверке времени.
 
 ---
 
@@ -23,13 +19,13 @@ description: Авторитет по live-QA через Playwright (MCP-брау
 
 | Что | Где | Роль |
 |---|---|---|
-| `@playwright/test ^1.60` | `package.json:77` | devDependency |
+| `@playwright/test ^1.60` | `package.json` | devDependency |
 | Config | `playwright.config.ts` (root) | `testDir: "./.qa"`, `workers:1`, `retries:0`, `screenshot:"off"`, viewport 1440×900, `baseURL = QA_BASE_URL ?? http://localhost:3000` |
 | **Логин-хелпер** | `.qa/login.ts` → `loginAs(page, role, baseURL)` | Гонит реальный `/login` UI, возвращает `{landedUrl, landedPath, consoleErrors, failedRequests}` |
 | **OTP-рекавери** | `.qa/otp.ts` → `recoverOtp(phone)` + `clearOtpRateLimit(phones)` | Восстанавливает код + чистит rate-limit |
 | **Реестр ролей** | `.qa/roles.ts` → `ROLES[]` | 5 seeded showcase-аккаунтов + `expectedLanding` |
 | Smoke | `.qa/smoke.spec.ts` | 5-role login smoke; пишет `.qa/auth/<role>.json` (storage-state) |
-| MCP-браузер | `mcp__playwright__browser_*` | ad-hoc driving (навигация/клик/скриншот) без спеки |
+| Браузерный инструмент | Если подключён в текущем клиенте | Разовая навигация, снимки и диагностика |
 | **Мобильное переполнение** | `.qa/no-horizontal-overflow.spec.ts` (FIX-D2) | Публичные поверхности помещаются в экран телефона: `innerWidth === documentElement.clientWidth` в мобильной эмуляции + реальный тач-пан. ⚠️ НЕ мерить `window.scrollX` после `scrollTo`: в мобильной эмуляции он 0 по построению (layout-viewport растягивается до содержимого), в desktop — `scroll-behavior: smooth` даёт 0 при чтении сразу после вызова |
 
 **Prereqs для live-QA (иначе OTP-рекавери и логин не работают):**
@@ -52,18 +48,7 @@ description: Авторитет по live-QA через Playwright (MCP-брау
 `const OUT = process.env.FIX11_OUT ?? ".qa/diagnostics/fix-11"`). Smoke-скриншоты — `.qa/screenshots/<role>.png`
 (`.qa/smoke.spec.ts:47`). Оба каталога **gitignored** (`.gitignore:82,90`) — captures это локальная evidence, не коммитятся.
 
-**MCP `browser_take_screenshot`:** `filename` по умолчанию `page-{timestamp}.png` в output-каталоге (`.playwright-mcp/`,
-существует). ENOENT возникает, когда `filename` содержит несуществующий подкаталог.
-
-```
-❌ BAD — MCP-скриншот в несуществующий каталог → ENOENT
-   mcp__playwright__browser_take_screenshot({ filename: ".qa/diagnostics/my-fix/before.png", type:"png", scale:"css" })
-   # .qa/diagnostics/my-fix/ ещё не создан → падает
-
-✅ GOOD — сначала создать каталог (Bash), потом снимок
-   Bash:  mkdir -p .qa/diagnostics/my-fix
-   MCP:   browser_take_screenshot({ filename: ".qa/diagnostics/my-fix/before.png", type:"png", scale:"css" })
-```
+При использовании доступного браузерного инструмента сначала создай каталог для экспортируемых снимков. В PowerShell используй `New-Item -ItemType Directory -Force -Path '.qa/diagnostics/my-fix'`. Уточни, откуда инструмент разрешает относительные пути. Для предсказуемого пути и размера экрана используй Playwright spec.
 
 ```ts
 // ❌ BAD — spec пишет в подкаталог, которого нет
@@ -250,7 +235,7 @@ await expect(page.getByRole("main").last()).toBeVisible();
 - [ ] Навигация: `domcontentloaded` + явные waits, **не** `networkidle` (§5).
 - [ ] **salon-tz anchor:** QA'ишь время (слоты/записи/расписание/чат-карточки)? Бери **не-московский** аккаунт —
       Виктория/Марина = Vision, Екатеринбург **GMT+5**. Москва маскирует tz-баги (зритель==салон). Cross-ref
-      `.claude/skills/timezone-correctness` §5: слот `08:00Z` должен рендериться `13:00 (Екатеринбург, GMT+5)`.
+      `.agents/skills/timezone-correctness/SKILL.md` §5: слот `08:00Z` должен рендериться `13:00 (Екатеринбург, GMT+5)`.
 
 ---
 
@@ -261,8 +246,3 @@ await expect(page.getByRole("main").last()).toBeVisible();
 launch подключат реальный SMS-gateway (боевые коды, без dev-БД под рукой) — понадобится другой механизм: **seeded-session**
 (пре-сгенерённый `bh_session` cookie / storage-state) или **test-only bypass**. Не давай логин-хелперу стать причиной, по
 которой OTP-логирование доживёт до прода — он на логи и так не опирается.
-
----
-
-_SKILL-PLAYWRIGHT-01 (2026-07-06). Ссылки verified против кода ветки `predeploy`. `.claude/skills/` **gitignored** →
-скилл локальный (как остальные скиллы + hooks); чтобы шарить — раскоммитить `.claude/skills/**`._

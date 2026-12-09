@@ -8,7 +8,7 @@ Production-like fixtures for local dev and CI. Generates ~34 published providers
 > `prisma db push` is **FORBIDDEN** — it bypasses migration history and causes silent
 > schema drift (the project hit a 24-operation drift in May 2026 that blocked launch
 > until reconciled). Schema changes go through `prisma migrate dev` exclusively.
-> See `CLAUDE.md` § Schema discipline for the full rule + recovery procedure.
+> See [rule 16 in AGENTS.md](../../../AGENTS.md#важные-правила) for the full rule + recovery procedure.
 
 ```bash
 # After a schema.prisma change: generate a migration (don't db push).

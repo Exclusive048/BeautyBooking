@@ -71,24 +71,3 @@ What Is → What Could Be → What Is → What Could Be → New Bliss
 ```
 
 Pattern breaks at 1/3 and 2/3 positions create engagement peaks.
-
-## Search Commands
-
-```bash
-# Find strategy by goal
-python .claude/skills/design-system/scripts/search-slides.py "investor pitch" -d strategy
-
-# Get emotion arc
-python .claude/skills/design-system/scripts/search-slides.py "series a funding" -d strategy --json
-```
-
-## Matching Strategy to Context
-
-| Context | Recommended Strategy |
-|---------|---------------------|
-| Raising money | YC Seed, Series A, Guy Kawasaki |
-| Selling product | Sales Pitch, Product Demo |
-| Internal update | QBR, All-Hands, Board Meeting |
-| Public speaking | Conference Talk, Workshop |
-| Proving value | Case Study, Competitive Analysis |
-| Lead generation | Webinar |
